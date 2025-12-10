@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CuaHangGiaDung</title>
+   
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Customer/Home.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        await Html.RenderPartialAsync("_NavbarMainPartial");
+    }
+    <main id="main-content">
+       
+        @RenderBody()
+       
+    </main>
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h4 class="footer-title">Về SmartHome</h4>
+                    <p>Chúng tôi cung cấp các giải pháp gia dụng thông minh hàng đầu, giúp biến ngôi nhà của bạn thành một không gian sống hiện đại, tiện nghi và an toàn.</p>
+                    <div class="social-icons mt-4">
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                        <a href="#"><i class="bi bi-youtube"></i></a>
+                        <a href="#"><i class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h4 class="footer-title">Danh mục</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Thiết bị nhà bếp</a></li>
+                        <li><a href="#">Điều khiển nhiệt độ</a></li>
+                        <li><a href="#">An ninh & Bảo mật</a></li>
+                        <li><a href="#">Chiếu sáng thông minh</a></li>
+                        <li><a href="#">Giải trí & Âm thanh</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h4 class="footer-title">Hỗ trợ khách hàng</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Câu hỏi thường gặp</a></li>
+                        <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#">Chính sách bảo hành</a></li>
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Liên hệ hỗ trợ</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h4 class="footer-title">Thông tin liên hệ</h4>
+                    <ul class="footer-links">
+                        <li><i class="bi bi-geo-alt me-2"></i> 123 Đường ABC</li>
+                        <li><i class="bi bi-telephone me-2"></i> (028) 1234 5678</li>
+                        <li><i class="bi bi-envelope me-2"></i> info@smarthome.vn</li>
+                        <li><i class="bi bi-clock me-2"></i> 8:00 - 20:00 (T2 - CN)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="row">
+                    <div class="col-md-6 text-md-start mb-2 mb-md-0">
+                        © 2023 SmartHome.
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <img src="https://img.icons8.com/color/48/000000/visa.png" alt="Visa" height="30" class="me-2">
+                        <img src="https://img.icons8.com/color/48/000000/mastercard.png" alt="Mastercard" height="30" class="me-2">
+                        <img src="https://img.icons8.com/color/48/000000/jcb.png" alt="JCB" height="30" class="me-2">
+                        <img src="https://img.icons8.com/color/48/000000/paypal.png" alt="PayPal" height="30">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+   
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/Customer/Products/detail.js" asp-append-version="true"></script>
+    <script src="~/js/Customer/Cart/index.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

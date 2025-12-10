@@ -1,0 +1,222 @@
+﻿@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "Sản phẩm";
+}
+
+<link rel="stylesheet" href="~/css/Customer/Products/index.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" />
+
+
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="filter-card">
+                <h5 class="filter-title">Danh mục</h5>
+                <div class="filter-section">
+                    <ul class="filter-category-list">
+                        @{
+                            var categories = ViewBag.Categories as List<CuaHangGiaDung.Models.Category>;
+                            var currentCategoryId = ViewBag.CategoryId;
+                            var currentSortBy = ViewBag.SortBy;
+                            var currentPage = ViewBag.CurrentPage;
+                        }
+
+                        <li class="filter-category-item">
+                            <a asp-action="Index"
+                               asp-controller="Products"
+                               asp-route-categoryId=""
+                               asp-route-sortBy="@currentSortBy"
+                               asp-route-page="1"
+                               asp-route-search="@ViewBag.Search"
+                               class="filter-category-link @(currentCategoryId == null ? "active" : "")">
+                                Tất cả sản phẩm
+                            </a>
+                        </li>
+
+                        @if (categories != null)
+                        {
+                            @foreach (var category in categories)
+                            {
+                                <li class="filter-category-item">
+                                    <a asp-action="Index"
+                                       asp-controller="Products"
+                                       asp-route-categoryId="@category.Id"
+                                       asp-route-sortBy="@currentSortBy"
+                                       asp-route-page="1"
+                                       asp-route-search="@ViewBag.Search"
+                                       class="filter-category-link @(currentCategoryId == category.Id ? "active" : "")">
+                                        @category.Name
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+                <form asp-controller="Products" asp-action="Index" method="get">
+                    <h5 class="filter-title mt-4">Lọc theo giá</h5>
+                    <div class="price-slider-container">
+                        <label class="form-label text-muted small mb-2">Kéo hai đầu để chọn khoảng giá</label>
+
+                        <div id="slider-range" class="mb-4 mt-2"></div>
+
+                        <div class="price-inputs d-flex align-items-center justify-content-between">
+                            <input type="number"
+                                   class="form-control price-input text-center"
+                                   id="minPriceInput"
+                                   name="minPrice"
+                                   placeholder="Min"
+                                   value="@(ViewBag.MinPrice ?? 0)">
+
+                            <span class="mx-2 fw-bold text-muted">-</span>
+
+                            <input type="number"
+                                   class="form-control price-input text-center"
+                                   id="maxPriceInput"
+                                   name="maxPrice"
+                                   placeholder="Max"
+                                   value="@(ViewBag.MaxPrice ?? 10000000)">
+                        </div>
+
+                        <div class="text-center mt-3 text-primary small fw-bold">
+                            <span id="priceDisplay"></span>
+                        </div>
+                    </div>
+
+                    @if (ViewBag.CategoryId != null)
+                    {
+                        <input type="hidden" name="categoryId" value="@ViewBag.CategoryId" />
+                    }
+                    @if (ViewBag.Search != null)
+                    {
+                        <input type="hidden" name="search" value="@ViewBag.Search" />
+                    }
+                    @if (ViewBag.SortBy != null)
+                    {
+                        <input type="hidden" name="sortBy" value="@ViewBag.SortBy" />
+                    }
+
+                    <button type="submit" class="btn btn-primary w-100 mt-4" id="applyFilters">
+                    <i class="bi bi-funnel"></i> Áp dụng bộ lọc
+                </button>
+                </form>
+                <a asp-action="Index" asp-controller="Products">
+                <button  class="btn btn-outline-secondary w-100 mt-2" id="resetFilters">
+                    <i class="bi bi-x-circle"></i> Đặt lại
+                </button>
+                </a>
+
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="sort-options">
+                <div class="product-count">
+                    Hiển thị <span id="productCount">@Model.Count()</span> sản phẩm
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="view-options me-3">
+                        <button class="view-btn @(ViewBag.CurrentViewMode == "grid" ||  ViewBag.CurrentViewMode == null ? "active" : "")"
+                                data-mode="grid" title="Grid view">
+                            <i class="bi bi-grid-3x3-gap"></i>
+                        </button>
+                        <button class="view-btn @(ViewBag.CurrentViewMode == "list" ? "active" : "")"
+                                data-mode="list" title="List view">
+                            <i class="bi bi-list"></i>
+                        </button>
+                    </div>
+                    <select class="sort-select" id="sortSelect">
+                        <option value="price-asc" selected="@(currentSortBy == "price-asc")">Giá: Thấp đến cao</option>
+                        <option value="price-desc" selected="@(currentSortBy == "price-desc")">Giá: Cao đến thấp</option>
+                        <option value="name-asc" selected="@(currentSortBy == "name-asc")">Tên: A-Z</option>
+                        <option value="name-desc" selected="@(currentSortBy == "name-desc")">Tên: Z-A</option>
+                        <option value="rating" selected="@(currentSortBy == "rating")">Đánh giá cao nhất</option>
+                        <option value="newest" selected="@(currentSortBy == "newest" || currentSortBy == "default")">Mới nhất</option>
+
+                    </select>
+                </div>
+            </div>
+
+            <div id="productsContainer" class="@ViewBag.ViewMode">
+                @foreach (var item in Model)
+                {
+                        <partial name="_ProductCard" model="item" />
+                    
+                }
+            </div>
+
+            <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Đang tải sản phẩm...</p>
+            </div>
+
+            <div id="emptyProducts" class="empty-products" style="display: none;">
+                <i class="bi bi-box"></i>
+                <h4>Không tìm thấy sản phẩm</h4>
+                <p class="text-muted">Thử thay đổi bộ lọc để tìm sản phẩm khác</p>
+            </div>
+
+            <div class="pagination-container">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        @{
+                            var totalPages = ViewBag.TotalPages;
+                            var categoryId = ViewBag.CategoryId;
+                            var search = ViewBag.Search;
+                            var minPrice = Context.Request.Query["minPrice"];
+                            var maxPrice = Context.Request.Query["maxPrice"];
+
+                            var prevDisabled = currentPage == 1 ? "disabled" : "";
+                            <li class="page-item @prevDisabled">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-categoryId="@categoryId"
+                                   asp-route-sortBy="@currentSortBy"
+                                   asp-route-search="@search"
+                                   asp-route-minPrice="@minPrice"
+                                   asp-route-maxPrice="@maxPrice"
+                                   asp-route-page="@(currentPage - 1)">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            for (var i = 1; i <= totalPages; i++)
+                            {
+                                var active = i == currentPage ? "active" : "";
+                                <li class="page-item @active">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-categoryId="@categoryId"
+                                       asp-route-sortBy="@currentSortBy"
+                                       asp-route-search="@search"
+                                       asp-route-minPrice="@minPrice"
+                                       asp-route-maxPrice="@maxPrice"
+                                       asp-route-page="@i">@i</a>
+                                </li>
+                            }
+
+                            var nextDisabled = currentPage == totalPages ? "disabled" : "";
+                            <li class="page-item @nextDisabled">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-categoryId="@categoryId"
+                                   asp-route-sortBy="@currentSortBy"
+                                   asp-route-search="@search"
+                                   asp-route-minPrice="@minPrice"
+                                   asp-route-maxPrice="@maxPrice"
+                                   asp-route-page="@(currentPage + 1)">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+    <script src="~/js/Customer/Products/index.js" asp-append-version="true"></script>
+}

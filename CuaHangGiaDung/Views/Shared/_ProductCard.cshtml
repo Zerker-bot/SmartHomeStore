@@ -1,0 +1,75 @@
+﻿@using CuaHangGiaDung.Models
+@model Product
+<link rel="stylesheet" href="~/css/Customer/Products/card.css" asp-append-version="true" />
+@Html.AntiForgeryToken()
+@{
+
+    // 1. Lấy ảnh
+    var image = Model.Images.FirstOrDefault(i => i.IsPrimary)?.Url
+                ?? Model.Images.FirstOrDefault()?.Url
+                ?? "https://placehold.co/400";
+
+    // 2. Tính % giảm giá
+    int discount = 0;
+    if (Model.Cost > Model.Price)
+    {
+        discount = (int)Math.Round(((Model.Cost - Model.Price) / Model.Cost) * 100);
+    }
+
+    // 3. Tính sao trung bình
+
+    double rating = Model.Reviews.Any() ? Model.Reviews.Average(r => r.Rating) : 0; 
+}
+<div class="product-card bg-white h-100 position-relative">
+
+    <div class="position-relative">
+        <img src="@image" alt="@Model.Name" class="img-fluid product-img w-100" style="height: 200px; object-fit: cover;">
+
+        @if (discount > 0)
+        {
+            <span class="badge-discount">-@discount%</span>
+        }
+        </div>
+    <div class="p-3">
+        <div class="product-category">@Model.Category?.Name</div>
+        <h5 class="product-title text-truncate">
+            <a asp-controller="Products" asp-action="Detail" asp-route-id="@Model.Id" class="text-decoration-none text-dark stretched-link">
+                @Model.Name
+            </a>
+        </h5>
+            
+        <div class="text-warning mb-2">
+            @for (int i = 1; i <= 5; i++)
+            {
+                if (i <= rating)
+                {
+                    <i class="bi bi-star-fill"></i>
+                }
+                else
+                {
+                    <i class="bi bi-star"></i>
+                }
+            }
+            <small class="text-muted">(@Model.Reviews.Count)</small>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="product-price text-primary fw-bold">@Model.Price.ToString("N0") đ</span>
+                @if (discount > 0)
+                {
+                    <span class="product-old-price text-decoration-line-through text-muted small">@Model.Cost.ToString("N0") đ</span>
+                }
+            </div>
+            <button class="btn btn-primary btn-sm add-to-cart-btn me-1 position-relative" data-product-id="@Model.Id"
+                    data-product-name="@Model.Name" style="z-index: 2;" data-id="@Model.Id">
+                <i class="bi bi-cart-plus"></i>
+            </button>
+        </div>
+    </div>
+    </div>
+
+
+    <script>
+   
+    </script>

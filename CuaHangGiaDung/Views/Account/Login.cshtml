@@ -1,0 +1,127 @@
+﻿@model CuaHangGiaDung.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Đăng Nhập";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-primary mb-3">Đăng Nhập</h2>
+                        <p class="text-muted">Chào mừng bạn quay trở lại</p>
+                    </div>
+                    <form method="post" asp-action="Login" asp-controller="Account" >
+                        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label fw-medium">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-envelope text-muted"></i>
+                                </span>
+                                <input asp-for="Email" type="email" class="form-control border-start-0"
+                                       placeholder="Nhập email của bạn" required>
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label fw-medium">Mật khẩu</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-lock text-muted"></i>
+                                </span>
+                                <input asp-for="Password" type="password" class="form-control border-start-0"
+                                       placeholder="Nhập mật khẩu" id="passwordInput" required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4 form-check d-flex justify-content-between align-items-center">
+                            <div>
+                                <input asp-for="RememberMe" type="checkbox" class="form-check-input">
+                                <label asp-for="RememberMe" class="form-check-label">Ghi nhớ đăng nhập</label>
+                            </div>
+                            <a href="#" class="text-decoration-none text-primary small">Quên mật khẩu?</a>
+                        </div>
+
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg fw-medium py-3">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Đăng Nhập
+                            </button>
+                        </div>
+
+                        <div class="text-center mb-4">
+                            <div class="position-relative">
+                                <hr>
+                                <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">
+                                    Hoặc đăng nhập với
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <a href="#" class="btn btn-outline-dark d-flex align-items-center justify-content-center py-2">
+                                    <i class="bi bi-google me-2"></i>Google
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="#" class="btn btn-outline-primary d-flex align-items-center justify-content-center py-2">
+                                    <i class="bi bi-facebook me-2"></i>Facebook
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="mb-0">
+                                Chưa có tài khoản?
+                                <a asp-action="Register" asp-controller="Account" class="text-decoration-none fw-medium text-primary">
+                                    Đăng ký ngay
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('passwordInput');
+            const icon = this.querySelector('i');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            const email = document.querySelector('input[type="email"]');
+            const password = document.getElementById('passwordInput');
+
+            if (!email.value || !password.value) {
+                e.preventDefault();
+                alert('Vui lòng điền đầy đủ thông tin!');
+            }
+        });
+    </script>
+}

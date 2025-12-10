@@ -1,0 +1,194 @@
+﻿@model CuaHangGiaDung.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Thanh Toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <h1 class="mb-4">Thanh Toán</h1>
+    @if (TempData["Error"] != null)
+    {
+        <div  class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>}
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-truck me-2"></i>Thông tin giao hàng
+                    </h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Chọn địa chỉ giao hàng</label>
+
+                        @if (Model.Addresses != null && Model.Addresses.Any())
+                        {
+                            <select id="addressSelect" class="form-select" onchange="selectAddress(this.value)">
+                                <option value="">Chọn địa chỉ</option>
+                                @foreach (var address in Model.Addresses)
+                                {
+                                    var selected = address.Id == Model.SelectedAddressId;
+                                    <option value="@address.Id" selected="@(selected ? "selected" : null)">
+                                        @address.Line1, @address.City, @address.Province
+                                        @(address.IsDefault ? " (Mặc định)" : "")
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="SelectedAddressId" class="text-danger small"></span>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">
+                                Bạn chưa có địa chỉ giao hàng. <a asp-action="Profile" asp-controller="Account" class="text-decoration-none link-primary">Thêm địa chỉ</a>
+                            </div>
+                        }
+                    </div>
+                    
+                    <div id="selectedAddress" class="alert alert-light" style="@(Model.SelectedAddressId.HasValue ? "" : "display: none;")">
+                        <h6>Địa chỉ giao hàng:</h6>
+                        <p id="addressDetails">
+                            @if (Model.SelectedAddressId.HasValue && Model.Addresses != null && Model.Addresses.Any())
+                            {
+                                var selectedAddress = Model.Addresses.FirstOrDefault(a => a.Id == Model.SelectedAddressId);
+                                if (selectedAddress != null)
+                                {
+                                    @($"{selectedAddress.Line1}, {selectedAddress.City}, {selectedAddress.Province}")
+                                }
+                            }
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <label for="orderNote" class="form-label">Ghi chú (tùy chọn)</label>
+                        <textarea id="orderNote" name="Note" class="form-control" rows="3"
+                                  placeholder="Ví dụ: Hướng dẫn địa chỉ giao hàng, thời gian nhận hàng, ..."
+                                  form="checkoutForm">@Model.Note</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-bag me-2"></i>Sản phẩm đặt mua
+                    </h5>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Đơn giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="@(item.Product.Images?.FirstOrDefault()?.Url ?? "https://placehold.co/400")"
+                                                     alt="@item.Product.Name" 
+                                                     class="img-thumbnail cart-item-image">
+                                                <div class="ms-3">
+                                                    <h6 class="mb-1">@item.Product.Name</h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@item.Product.Price.ToString("N0") đ</td>
+                                        <td>@item.Quantity</td>
+                                        <td>@item.TotalPrice.ToString("N0") đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 90px;">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Tổng thanh toán</h5>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính:</span>
+                        <span>@Model.Subtotal.ToString("N0") đ</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí vận chuyển:</span>
+                        <span>@Model.ShippingFee.ToString("N0") đ</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Giảm giá:</span>
+                        <span class="text-success">@Model.Discount.ToString("N0") đ</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Tổng cộng:</strong>
+                        <strong class="text-primary fs-5">@Model.Total.ToString("N0") đ</strong>
+                    </div>
+
+                    <form id="checkoutForm" method="post" action="@Url.Action("PlaceOrder", "Cart")">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="SelectedAddressId" id="SelectedAddressIdHidden"
+                               value="@(Model.SelectedAddressId.HasValue ? Model.SelectedAddressId.Value : 0)" />
+
+                        <input type="hidden" name="ShippingFee" value="@Model.ShippingFee" />
+                        <input type="hidden" name="Discount" value="@Model.Discount" />
+
+                    
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-check-circle me-2"></i>Xác nhận đặt hàng
+                        </button>
+                    </form>
+                    
+                    <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại giỏ hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+        <script>
+
+        function selectAddress(addressId) {
+            const addressSelect = document.getElementById('addressSelect');
+            const selectedAddressDiv = document.getElementById('selectedAddress');
+            const addressDetails = document.getElementById('addressDetails');
+
+            const selectedAddressIdHidden = document.getElementById('SelectedAddressIdHidden');
+
+            if (addressId) {
+                const selectedOption = addressSelect.options[addressSelect.selectedIndex];
+
+                addressDetails.textContent = selectedOption.text.trim();
+                selectedAddressDiv.style.display = 'block';
+
+                selectedAddressIdHidden.value = addressId;
+            } else {
+                selectedAddressDiv.style.display = 'none';
+
+                selectedAddressIdHidden.value = '0';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const addressSelect = document.getElementById('addressSelect');
+            if (addressSelect) {
+                selectAddress(addressSelect.value);
+            }
+        });
+
+    </script>
+}

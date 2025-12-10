@@ -1,0 +1,344 @@
+﻿@using CuaHangGiaDung.Extensions
+@model CuaHangGiaDung.ViewModels.AccountViewModel
+@{
+    ViewData["Title"] = "Tài khoản của tôi";
+}
+
+<div class="container py-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert">
+        <strong>Đã có lỗi xảy ra:</strong>
+    </div>
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+         
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="feature-icon-circle icon-bg-primary-light mb-3">
+                            <i class="bi bi-person-circle fs-1 text-primary"></i>
+                        </div>
+                        <h5 class="mb-1">@Model.User.FullName</h5>
+                        <p class="text-muted small mb-0">@Model.User.Email</p>
+                    </div>
+
+                    <div class="list-group list-group-flush">
+                        <a href="#profile-info" class="list-group-item list-group-item-action active" data-bs-toggle="tab">
+                            <i class="bi bi-person me-2"></i> Thông tin cá nhân
+                        </a>
+                        <a href="#change-password" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                            <i class="bi bi-key me-2"></i> Đổi mật khẩu
+                        </a>
+                        <a href="#addresses" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                            <i class="bi bi-house-door me-2"></i> Địa chỉ giao hàng
+                        </a>
+                        <a href="#orders" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                            <i class="bi bi-receipt me-2"></i> Đơn hàng của tôi
+                        </a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="profile-info">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h4 class="mb-0"><i class="bi bi-person me-2"></i>Thông tin cá nhân</h4>
+                        </div>
+                        <div class="card-body">
+                            <form asp-action="UpdateProfile" method="post">
+                                @Html.AntiForgeryToken()
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Họ và tên</label>
+                                        <input type="text" class="form-control" name="fullName" value="@Model.User.FullName" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" value="@Model.User.Email" disabled>
+                                        <small class="text-muted">Email không thể thay đổi</small>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Số điện thoại</label>
+                                        <input type="tel" class="form-control" name="phoneNumber" value="@Model.User.PhoneNumber">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Ngày sinh</label>
+                                        <input type="date" class="form-control" name="dateOfBirth"
+                                               value="@(Model.User.DateOfBirth?.ToString("yyyy-MM-dd"))">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2"></i>Cập nhật thông tin
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="change-password">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h4 class="mb-0"><i class="bi bi-key me-2"></i>Đổi mật khẩu</h4>
+                        </div>
+                        <div class="card-body">
+                            <form asp-action="ChangePassword" method="post">
+                                @Html.AntiForgeryToken()
+                                <div class="mb-3">
+                                    <label asp-for="ChangePassword.OldPassword" class="form-label"></label>
+                                    <input asp-for="ChangePassword.OldPassword" class="form-control" type="password">
+                                    <span asp-validation-for="ChangePassword.OldPassword" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="ChangePassword.NewPassword" class="form-label"></label>
+                                    <input asp-for="ChangePassword.NewPassword" class="form-control" type="password">
+                                    <span asp-validation-for="ChangePassword.NewPassword" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="ChangePassword.ConfirmPassword" class="form-label"></label>
+                                    <input asp-for="ChangePassword.ConfirmPassword" class="form-control" type="password">
+                                    <span asp-validation-for="ChangePassword.ConfirmPassword" class="text-danger"></span>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Địa chỉ giao hàng -->
+                <div class="tab-pane fade" id="addresses">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-light">
+                            <h4 class="mb-0"><i class="bi bi-house-door me-2"></i>Thêm địa chỉ mới</h4>
+                        </div>
+                        <div class="card-body">
+                            <form asp-action="AddAddress" method="post">
+                                @Html.AntiForgeryToken()
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label asp-for="NewAddress.Line1" class="form-label"></label>
+                                        <input asp-for="NewAddress.Line1" class="form-control" placeholder="Số nhà, tên đường">
+                                        <span asp-validation-for="NewAddress.Line1" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-12 mb-3">
+                                        <label asp-for="NewAddress.Line2" class="form-label"></label>
+                                        <input asp-for="NewAddress.Line2" class="form-control" placeholder="Ví dụ: Chung cư ABC, Toà B">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="NewAddress.City" class="form-label"></label>
+                                        <input asp-for="NewAddress.City" class="form-control">
+                                        <span asp-validation-for="NewAddress.City" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="NewAddress.Province" class="form-label"></label>
+                                        <input asp-for="NewAddress.Province" class="form-control">
+                                        <span asp-validation-for="NewAddress.Province" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-12 mb-3">
+                                        <div class="form-check">
+                                            <input asp-for="NewAddress.IsDefault" class="form-check-input">
+                                            <label asp-for="NewAddress.IsDefault" class="form-check-label"></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-2"></i>Thêm địa chỉ
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h4 class="mb-0"><i class="bi bi-list me-2"></i>Địa chỉ của tôi</h4>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Addresses.Any())
+                            {
+                                <div class="row">
+                                    @foreach (var address in Model.Addresses)
+                                    {
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card h-100 @(address.IsDefault ? "border-primary" : "")">
+                                                <div class="card-body">
+                                                    @if (address.IsDefault)
+                                                    {
+                                                        <span class="badge bg-primary mb-2">Mặc định</span>
+                                                    }
+                                                    <p class="card-text mb-1">
+                                                        <strong>@address.Line1</strong>
+                                                    </p>
+                                                    @if (!string.IsNullOrEmpty(address.Line2))
+                                                    {
+                                                        <p class="card-text mb-1">@address.Line2</p>
+                                                    }
+                                                    <p class="card-text mb-1">
+                                                        <i class="bi bi-geo-alt"></i>
+                                                        @address.City, @address.Province
+                                                    </p>
+                                                </div>
+                                                <div class="card-footer bg-transparent">
+                                                    <div class="d-flex justify-content-between">
+                                                        @if (!address.IsDefault)
+                                                        {
+                                                            <form asp-action="SetDefaultAddress" method="post">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="id" value="@address.Id">
+                                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                                    <i class="bi bi-check-circle"></i> Đặt mặc định
+                                                                </button>
+                                                            </form>
+                                                        }
+                                                        <form asp-action="DeleteAddress" method="post"
+                                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa địa chỉ này?');">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="id" value="@address.Id">
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i> Xóa
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="bi bi-house-exclamation fs-1 text-muted mb-3"></i>
+                                    <p class="text-muted">Bạn chưa có địa chỉ nào. Hãy thêm địa chỉ mới!</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Đơn hàng của tôi -->
+                <div class="tab-pane fade" id="orders">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h4 class="mb-0"><i class="bi bi-receipt me-2"></i>Đơn hàng gần đây</h4>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Orders.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Mã đơn hàng</th>
+                                                <th>Ngày đặt</th>
+                                                <th>Sản phẩm</th>
+                                                <th>Tổng tiền</th>
+                                                <th>Trạng thái</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var order in Model.Orders)
+                                            {
+                                                <tr>
+                                                    <td>#@order.Id.ToString("D6")</td>
+                                                    <td>@order.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                                    <td>
+                                                        @if (order.Items.Any())
+                                                        {
+                                                            <span>@order.Items.First().Product.Name</span>
+                                                            @if (order.Items.Count > 1)
+                                                            {
+                                                                <span class="text-muted"> và @(order.Items.Count - 1) sản phẩm khác</span>
+                                                            }
+                                                        }
+                                                    </td>
+                                                    <td>@order.TotalAmount.ToString("N0") đ</td>
+                                                    <td>
+                                                        <span class="badge @order.Status.GetBadgeClass()">@order.Status.GetDisplayName()</span>    
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="text-center mt-3">
+                                    <a asp-controller="Order" asp-action="History" class="btn btn-outline-primary">
+                                        <i class="bi bi-list-ul me-2"></i>Xem tất cả đơn hàng
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="bi bi-cart fs-1 text-muted mb-3"></i>
+                                    <p class="text-muted">Bạn chưa có đơn hàng nào.</p>
+                                    <a href="/" class="btn btn-primary">
+                                        <i class="bi bi-cart-plus me-2"></i>Mua sắm ngay
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function activateTab(tabId) {
+                const triggerEl = document.querySelector(`a[href="${tabId}"]`);
+                if (triggerEl) {
+                    const tabTrigger = new bootstrap.Tab(triggerEl);
+                    tabTrigger.show();
+                }
+            }
+
+            const serverActiveTab = '@ViewBag.ActiveTab';
+
+            if (serverActiveTab) {
+                activateTab('#' + serverActiveTab);
+            }
+            else if (window.location.hash) {
+                activateTab(window.location.hash);
+            }
+
+            const triggerTabList = document.querySelectorAll('a[data-bs-toggle="tab"]');
+            triggerTabList.forEach(triggerEl => {
+                triggerEl.addEventListener('shown.bs.tab', event => {
+                    history.replaceState(null, null, event.target.getAttribute('href'));
+                });
+            });
+        });
+       
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

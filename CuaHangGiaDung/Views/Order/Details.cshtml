@@ -1,0 +1,378 @@
+﻿@model CuaHangGiaDung.Models.Order
+@using CuaHangGiaDung.Extensions
+@{
+    ViewData["Title"] = $"Chi Tiết Đơn Hàng #{Model.Id:D6}";
+    Layout = "_Layout";
+
+}
+<link rel="stylesheet" href="~/css/Customer/Order/detail.css" asp-append-version="true" />
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Đơn Hàng #@Model.Id.ToString("D6")</h1>
+            <p class="text-muted mb-0">
+                Đặt ngày: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+            </p>
+        </div>
+        <div class="text-end">
+           
+            <span class="badge @Model.Status.GetBadgeClass() fs-6 px-   3 py-2">@Model.Status.GetDisplayName()</span>
+            @if (Model.Status == OrderStatus.Pending)
+            {
+                <button type="button"
+                        class="btn btn-outline-danger btn-sm ms-2 cancel-order-btn"
+                        data-order-id="@Model.Id">
+                    <i class="bi bi-x-circle me-1"></i> Huỷ đơn
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Sản phẩm đã đặt</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Đơn giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a href="@Url.Action("Detail", "Products", new { id = item.ProductId })"
+                                               class="text-decoration-none text-dark d-flex align-items-center">
+                                                <img src="@(item.Product?.Images?.FirstOrDefault()?.Url ?? "https://placehold.co/80")"
+                                                     alt="@item.Product?.Name"
+                                                     class="img-thumbnail me-3">
+                                                <div>
+                                                    <h6 class="mb-1">@item.Product?.Name</h6>
+                                                    <small class="text-muted">Mã sản phẩm: @item.ProductId</small>
+                                                </div>
+                                            </a>
+                                        </td>
+                                        <td>@item.UnitPrice.ToString("N0") đ</td>
+                                        <td>@item.Quantity</td>
+                                        <td class="fw-bold">@((item.UnitPrice * item.Quantity).ToString("N0")) đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Lịch sử trạng thái</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item @(Model.Status == OrderStatus.Pending ? "active" : "")">
+                            <div class="timeline-icon">
+                                @if (Model.Status != OrderStatus.Pending && Model.Status != OrderStatus.Cancelled)
+                                {
+                                    <i class="bi bi-check-lg text-success"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-clock-history"></i>
+                                }
+                            </div>
+                            <div class="timeline-content">
+                                <h6 class="fw-bold">Chờ xử lý</h6>
+                                <p class="text-muted small mb-0">Đơn hàng đã được tiếp nhận</p>
+                                <small class="text-muted">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                        </div>
+
+                        @if (Model.Status == OrderStatus.Cancelled)
+                        {
+                            <div class="timeline-item active">
+                                    <i class="bi bi-x-circle"></i>
+                                <div class="timeline-content">
+                                    <h6 class="text-danger fw-bold">Đã huỷ</h6>
+                                    <p class="text-muted small mb-0">Đơn hàng đã bị huỷ</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+
+                            @if (Model.Status >= OrderStatus.Processing)
+                            {
+                                <div class="timeline-item @(Model.Status == OrderStatus.Processing ? "active" : "")">
+                                    <div class="timeline-icon">
+                                        @if (Model.Status > OrderStatus.Processing)
+                                        {
+                                            <i class="bi bi-check-lg text-success"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-gear"></i>
+                                        }
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6 class="fw-bold">Đang xử lý</h6>
+                                        <p class="text-muted small mb-0">Người bán đang đóng gói</p>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status >= OrderStatus.Shipped)
+                            {
+                                <div class="timeline-item @(Model.Status == OrderStatus.Shipped ? "active" : "")">
+                                    <div class="timeline-icon">
+                                        @if (Model.Status > OrderStatus.Shipped)
+                                        {
+                                            <i class="bi bi-check-lg text-success"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-truck"></i>
+                                        }
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6 class="fw-bold">Đang vận chuyển</h6>
+                                        <p class="text-muted small mb-0">Đơn hàng đang trên đường giao đến bạn</p>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status >= OrderStatus.Delivered)
+                            {
+                                <div class="timeline-item @(Model.Status == OrderStatus.Delivered ? "active" : "")">
+                                    <div class="timeline-icon">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6 class="fw-bold">Giao hàng thành công</h6>
+                                        <p class="text-muted small mb-0">Kiện hàng đã được giao</p>
+                                    </div>
+                                </div>
+                            }
+
+
+                            @if (Model.Status == OrderStatus.ReturnRequested)
+                            {
+                                <div class="timeline-item active">
+                                        <i class="bi bi-hourglass-split"></i>
+                                    <div class="timeline-content">
+                                        <h6 class="text-warning fw-bold">Yêu cầu trả hàng</h6>
+                                        <p class="text-muted small mb-0">Đang chờ Shop phê duyệt yêu cầu</p>
+                                    </div>
+                                </div>
+                            }
+                            else if (Model.Status == OrderStatus.Returned)
+                            {
+                                <div class="timeline-item active">
+                                        <i class="bi bi-arrow-return-left"></i>
+                                    <div class="timeline-content">
+                                        <h6 class="text-dark fw-bold">Đã trả hàng</h6>
+                                        <p class="text-muted small mb-0">Shop đã nhận lại hàng và hoàn tiền</p>
+                                    </div>
+                                </div>
+                            }
+                            else if (Model.Status == OrderStatus.ReturnDenied)
+                            {
+                                <div class="timeline-item active">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    <div class="timeline-content">
+                                        <h6 class="text-danger fw-bold">Từ chối trả hàng</h6>
+                                        <p class="text-muted small mb-0">Yêu cầu trả hàng không được chấp nhận</p>
+                                    </div>
+                                </div>
+                            }
+                        }
+                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tổng thanh toán</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính:</span>
+                        <span>@(Model.Items.Sum(i => i.UnitPrice * i.Quantity).ToString("N0")) đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí vận chuyển:</span>
+                        <span>@Model.ShippingFee.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Giảm giá:</span>
+                        <span class="text-danger">-@Model.Discount.ToString("N0") đ</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Tổng cộng:</strong>
+                        <strong class="text-primary fs-5">@Model.TotalAmount.ToString("N0") đ</strong>
+                    </div>
+
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Phương thức thanh toán:</strong> Thanh toán khi nhận hàng (COD)
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Thông tin giao hàng</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.ShippingAddress != null)
+                    {
+                        <div class="mb-3">
+                            <h6 class="fw-bold">@Model.User?.FullName</h6>
+
+                            <p class="mb-1">
+                                <i class="bi bi-telephone me-2"></i> @Model.User?.PhoneNumber
+                            </p>
+
+                            <p class="mb-0">
+                                <i class="bi bi-geo-alt me-2"></i>
+                                @Model.ShippingAddress.Line1, @Model.ShippingAddress.City
+                                @if (!string.IsNullOrEmpty(Model.ShippingAddress.Province))
+                                {
+                                    <span>, @Model.ShippingAddress.Province</span>
+                                }
+                            </p>
+                        </div>
+
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Chưa có thông tin giao hàng</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Thao tác</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="History" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left me-2"></i> Quay lại lịch sử
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary">
+                            <i class="bi bi-printer me-2"></i> In hoá đơn
+                        </a>                 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận huỷ đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn huỷ đơn hàng <strong>#@Model.Id.ToString("D6")</strong>?</p>
+                <div class="mb-3">
+                    <label for="cancelReason" class="form-label">Lý do huỷ (tùy chọn)</label>
+                    <textarea class="form-control" id="cancelReason" rows="3"
+                              placeholder="Nhập lý do huỷ đơn hàng..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-danger" id="confirmCancelBtn">
+                    <i class="bi bi-check-circle me-1"></i> Xác nhận huỷ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let currentOrderId = @Model.Id;
+
+            $('.cancel-order-btn').click(function() {
+                $('#cancelOrderModal').modal('show');
+            });
+
+            $('#confirmCancelBtn').click(function() {
+                const reason = $('#cancelReason').val();
+
+                $.ajax({
+                    url: '@Url.Action("CancelOrder", "Order")',
+                    type: 'POST',
+                    data: {
+                        orderId: currentOrderId,
+                        reason: reason
+                    },
+                    headers: {
+                        'RequestVerificationToken': $('#RequestVerificationToken').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công',
+                                text: 'Đã huỷ đơn hàng thành công',
+                                confirmButtonColor: '#2a6cff'
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi',
+                                text: response.message || 'Có lỗi xảy ra',
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: 'Có lỗi xảy ra khi kết nối đến server',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                });
+
+                $('#cancelOrderModal').modal('hide');
+            });     
+
+            $('.btn-outline-secondary').on('click', function(e) {
+                if ($(this).text().includes('In hoá đơn')) {
+                    e.preventDefault();
+                    window.print();
+                }
+            });
+        });
+    </script>
+}
